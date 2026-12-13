@@ -15,7 +15,7 @@ if (file_exists(__DIR__ . '/../.env')) {
 }
 
 // ---- AWS ----
-define('AWS_REGION', $_ENV['AWS_REGION'] ?? 'us-east-1');
+define('AWS_REGION', $_ENV['AWS_REGION'] ?? 'ap-southeast-2');
 define('AWS_ACCESS_KEY_ID', $_ENV['AWS_ACCESS_KEY_ID'] ?? '');
 define('AWS_SECRET_ACCESS_KEY', $_ENV['AWS_SECRET_ACCESS_KEY'] ?? '');
 
