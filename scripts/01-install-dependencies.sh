@@ -5,7 +5,7 @@ echo "========== INSTALLING DEPENDENCIES =========="
 
 if command -v apt-get >/dev/null 2>&1; then
     apt-get update
-    apt-get install -y php-cli php-curl php-mbstring php-xml php-mysql unzip curl git
+    apt-get install -y php-cli php-curl php-mbstring php-xml php-mysql default-mysql-client unzip curl git
 else
     echo "Unsupported package manager. Install PHP 8+, required extensions, Git, curl and unzip manually."
     exit 1

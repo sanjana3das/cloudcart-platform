@@ -1,46 +1,96 @@
 <?php
-/**
- * api/setup_dynamo.php
- * Run ONCE (CLI: php api/setup_dynamo.php) to create the CloudCart_Users
- * DynamoDB table if it doesn't already exist.
- * Alternative to the AWS CLI command shown in sql/dynamodb_setup.md.
- */
 
 require_once __DIR__ . '/../config/config.php';
-require_once __DIR__ . '/../vendor/autoload.php';
 
 use CloudCart\Config\DynamoClient;
 use Aws\DynamoDb\Exception\DynamoDbException;
 
 $client = DynamoClient::getClient();
 
-try {
-    $client->describeTable(['TableName' => DYNAMODB_USERS_TABLE]);
-    echo "Table '" . DYNAMODB_USERS_TABLE . "' already exists.\n";
-    exit;
-} catch (DynamoDbException $e) {
-    if ($e->getAwsErrorCode() !== 'ResourceNotFoundException') {
-        echo "Error checking table: " . $e->getAwsErrorMessage() . "\n";
-        exit(1);
+function validateTableSchema(array $table): void
+{
+    $keys = $table['KeySchema'] ?? [];
+
+    if (
+        count($keys) !== 1 ||
+        $keys[0]['AttributeName'] !== 'user_id' ||
+        $keys[0]['KeyType'] !== 'HASH'
+    ) {
+        throw new RuntimeException(
+            'Incorrect DynamoDB key schema. Expected only user_id (HASH). Found: '
+            . json_encode($keys)
+        );
+    }
+
+    $definitions = $table['AttributeDefinitions'] ?? [];
+    $valid = false;
+
+    foreach ($definitions as $definition) {
+        if (
+            $definition['AttributeName'] === 'user_id' &&
+            $definition['AttributeType'] === 'S'
+        ) {
+            $valid = true;
+        }
+    }
+
+    if (!$valid) {
+        throw new RuntimeException('user_id must be a String attribute.');
     }
 }
 
 try {
-    $client->createTable([
-        'TableName' => DYNAMODB_USERS_TABLE,
-        'AttributeDefinitions' => [
-            ['AttributeName' => 'user_id', 'AttributeType' => 'S'],
-        ],
-        'KeySchema' => [
-            ['AttributeName' => 'user_id', 'KeyType' => 'HASH'],
-        ],
-        'BillingMode' => 'PAY_PER_REQUEST',
-    ]);
+    try {
+        $result = $client->describeTable([
+            'TableName' => DYNAMODB_USERS_TABLE
+        ]);
 
-    echo "Creating table '" . DYNAMODB_USERS_TABLE . "'... waiting for it to become active.\n";
-    $client->waitUntil('TableExists', ['TableName' => DYNAMODB_USERS_TABLE]);
-    echo "Table is ready.\n";
-} catch (DynamoDbException $e) {
-    echo "Failed to create table: " . $e->getAwsErrorMessage() . "\n";
+        validateTableSchema($result['Table']);
+
+        echo "DynamoDB table already exists and schema is valid.\n";
+
+    } catch (DynamoDbException $e) {
+        if ($e->getAwsErrorCode() !== 'ResourceNotFoundException') {
+            throw $e;
+        }
+
+        echo "DynamoDB table missing. Creating table...\n";
+
+        $client->createTable([
+            'TableName' => DYNAMODB_USERS_TABLE,
+            'AttributeDefinitions' => [
+                [
+                    'AttributeName' => 'user_id',
+                    'AttributeType' => 'S'
+                ]
+            ],
+            'KeySchema' => [
+                [
+                    'AttributeName' => 'user_id',
+                    'KeyType' => 'HASH'
+                ]
+            ],
+            'BillingMode' => 'PAY_PER_REQUEST'
+        ]);
+
+        $client->waitUntil('TableExists', [
+            'TableName' => DYNAMODB_USERS_TABLE
+        ]);
+
+        $result = $client->describeTable([
+            'TableName' => DYNAMODB_USERS_TABLE
+        ]);
+
+        validateTableSchema($result['Table']);
+
+        echo "DynamoDB table created successfully.\n";
+    }
+
+    echo "Table: " . DYNAMODB_USERS_TABLE . "\n";
+    echo "Partition key: user_id (String/HASH)\n";
+    echo "No sort key required.\n";
+
+} catch (Throwable $e) {
+    fwrite(STDERR, "DYNAMODB SETUP FAILED: " . $e->getMessage() . "\n");
     exit(1);
 }
