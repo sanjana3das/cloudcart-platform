@@ -14,4 +14,4 @@ aws dynamodb create-table \
     --attribute-definitions AttributeName=user_id,AttributeType=S \
     --key-schema AttributeName=user_id,KeyType=HASH \
     --billing-mode PAY_PER_REQUEST \
-    --region ap-south-1
+    --region us-east-1
