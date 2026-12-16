@@ -1,4 +1,4 @@
-<img width="1117" height="461" alt="image" src="https://github.com/user-attachments/assets/3e22672b-d68c-4871-bbdb-279b199ccbaf" /># CloudCart – Cloud-Integrated E-Commerce Platform
+# CloudCart – Cloud-Integrated E-Commerce Platform
 
 CloudCart is a PHP-based e-commerce application that demonstrates how an application can use Amazon RDS for MySQL for relational product and order data, and Amazon DynamoDB for user profile data.
 
@@ -8,7 +8,7 @@ The project focuses on integrating an application with managed AWS database serv
 
 The following diagram illustrates the overall CloudCart architecture, including the frontend, PHP backend, Amazon RDS for MySQL, and Amazon DynamoDB.
 
-![CloudCart Architecture](images/cloudcart-architecture.png)
+<img width="1117" height="461" alt="image" src="https://github.com/user-attachments/assets/3e22672b-d68c-4871-bbdb-279b199ccbaf" />
 
 ## 2. Technology Stack
 
@@ -144,7 +144,7 @@ The table is designed with one partition key, `user_id`, and no sort key.
 
 ### 5.3 Install MySQL
 
-![MySQL Installation](images/Mysql)
+![MySQL Installation](images/Mysql.png)
 
 ### 5.4 Test the MySQL Connection
 
