@@ -119,13 +119,13 @@ The RDS database contains the `products` and `orders` tables. The SQL schema and
 
 **RDS Security Group Configuration**
 
-![RDS Security Group](images/RDS1)
+![RDS Security Group](images/RDS1.png)
 
 Create the RDS instance in the same AWS region as DynamoDB.
 
 **Amazon RDS Instance**
 
-![Amazon RDS](images/RDS1)
+![Amazon RDS](images/RDS2.png)
 
 ### 5.2 Amazon DynamoDB
 
